@@ -1,0 +1,39 @@
+{
+  "pages": [
+    "pages/search/search",
+    "pages/publish/publish",
+    "pages/match/match",
+    "pages/claim/claim"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#0f768a",
+    "navigationBarTitleText": "寻物芯 · 校园失物招领",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f4f7fa"
+  },
+  "tabBar": {
+    "color": "#6c7c8e",
+    "selectedColor": "#0f768a",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/search/search",
+        "text": "检索"
+      },
+      {
+        "pagePath": "pages/publish/publish",
+        "text": "发布"
+      },
+      {
+        "pagePath": "pages/match/match",
+        "text": "相似推荐"
+      },
+      {
+        "pagePath": "pages/claim/claim",
+        "text": "认领"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

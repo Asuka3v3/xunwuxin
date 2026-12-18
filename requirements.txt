@@ -1,0 +1,7 @@
+# 寻物芯核心依赖（均为合规开源协议，无未授权商用组件）
+# BSD-3-Clause
+numpy>=1.24.0
+# HPND / MIT-CMU
+Pillow>=10.0.0
+# Apache-2.0
+opencv-python>=4.8.0

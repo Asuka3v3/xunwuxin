@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>寻物芯 · 校园失物招领相似图片匹配小程序</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">芯</div>
+      <div>
+        <div class="brand-title">寻物芯 · 校园失物招领相似图片匹配平台</div>
+        <div class="brand-sub">微信小程序 1:1 运行端 &amp; 五层技术链路实时监控</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div id="network-badge" class="status-pill online">
+        <span class="dot"></span>
+        <span id="network-label">在线云服务模式 · API 正常</span>
+      </div>
+      <button id="toggle-offline-btn" class="btn-outline" type="button">切换离线备份模式</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左侧：1:1 微信小程序运行模拟器 -->
+    <section class="phone-stage">
+      <div class="phone-frame">
+        <div class="wx-statusbar">
+          <span class="wx-time">09:41</span>
+          <div class="wx-notch"></div>
+          <span class="wx-signal" id="phone-net-text">5G · 100%</span>
+        </div>
+        <div class="wx-navbar">
+          <div class="wx-nav-left" id="wx-nav-tag">校园失物招领</div>
+          <div class="wx-nav-title" id="wx-page-title">寻物芯 · 检索</div>
+          <div class="wx-capsule">
+            <span>•••</span>
+            <span class="sep"></span>
+            <span>◎</span>
+          </div>
+        </div>
+
+        <div id="offline-banner" class="offline-banner hidden">
+          ⚡ 已切换至本地离线备份库（断网可用 · 切换耗时 &lt; 0.1s）
+        </div>
+
+        <!-- 小程序主内容区 -->
+        <div class="wx-viewport" id="wx-viewport">
+          <!-- 页面 1：检索页 -->
+          <div class="wx-page active" id="page-search">
+            <div class="seg-tabs" id="search-type-tabs">
+              <button class="seg-btn active" data-type="">全部信息</button>
+              <button class="seg-btn" data-type="found">拾获招领</button>
+              <button class="seg-btn" data-type="lost">失主寻物</button>
+            </div>
+
+            <div class="filter-card">
+              <div class="filter-row">
+                <input id="filter-keyword" type="text" placeholder="搜索物品名、特征或地点关键词..." />
+                <button id="btn-do-search" class="btn-primary-sm" type="button">检索</button>
+              </div>
+              <div class="filter-grid">
+                <select id="filter-category">
+                  <option value="全部">全部类别</option>
+                  <option value="数码电子">数码电子</option>
+                  <option value="生活用品">生活用品</option>
+                  <option value="证件卡套">证件卡套</option>
+                  <option value="学习文具">学习文具</option>
+                  <option value="箱包服饰">箱包服饰</option>
+                  <option value="其他物品">其他物品</option>
+                </select>
+                <select id="filter-location">
+                  <option value="全部">全部地点</option>
+                  <option value="图书馆">图书馆</option>
+                  <option value="教学楼">教学楼</option>
+                  <option value="食堂">食堂</option>
+                  <option value="操场">操场</option>
+                  <option value="宿舍区">宿舍区</option>
+                  <option value="校门/其他">校门/其他</option>
+                </select>
+                <input id="filter-date" type="date" title="起始日期" />
+              </div>
+              <div class="filter-meta">
+                <span id="search-count-text">共检索到 0 条记录</span>
+                <button id="btn-reset-filter" class="link-btn" type="button">重置条件</button>
+              </div>
+            </div>
+
+            <div id="search-results-list" class="item-list"></div>
+          </div>
+
+          <!-- 页面 2：发布页 -->
+          <div class="wx-page" id="page-publish">
+            <div class="page-banner">
+              <div class="pb-title">带图发布 · 同事务入库</div>
+              <div class="pb-desc">支持端侧压缩、隐私脱敏与双通道特征自动提取</div>
+            </div>
+
+            <form id="publish-form" class="wx-form" novalidate>
+              <div class="form-group">
+                <label>发布角色 *</label>
+                <div class="radio-row">
+                  <label class="radio-chip"><input type="radio" name="post_type" value="found" checked /> 我拾到了物品</label>
+                  <label class="radio-chip"><input type="radio" name="post_type" value="lost" /> 我遗失了物品</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>物品实物照片 * <span class="hint">（支持 JPG/PNG，端侧自动压缩至 ≤640px）</span></label>
+                <div class="upload-box" id="pub-upload-box">
+                  <img id="pub-preview-img" class="upload-preview hidden" alt="预览图" />
+                  <div id="pub-upload-placeholder" class="upload-placeholder">
+                    <div class="up-icon">📷</div>
+                    <div>点击选择本地照片或下方快捷载入测试图</div>
+                  </div>
+                  <input id="pub-file-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                </div>
+                <div class="quick-samples">
+                  <button type="button" class="chip-btn" data-pub-sample="sample_thermos.png">载入保温杯实拍</button>
+                  <button type="button" class="chip-btn" data-pub-sample="sample_earbuds.png">载入耳机盒实拍</button>
+                  <button type="button" class="chip-btn" data-pub-sample="sample_notebook.png">载入笔记本实拍</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>物品标题 *</label>
+                <input id="pub-title" type="text" placeholder="例：二教 305 拾获深蓝色保温杯" maxlength="40" />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>物品类别 *</label>
+                  <select id="pub-category">
+                    <option value="生活用品">生活用品</option>
+                    <option value="数码电子">数码电子</option>
+                    <option value="学习文具">学习文具</option>
+                    <option value="证件卡套">证件卡套</option>
+                    <option value="箱包服饰">箱包服饰</option>
+                    <option value="其他物品">其他物品</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>校园点位 *</label>
+                  <select id="pub-location">
+                    <option value="图书馆">图书馆</option>
+                    <option value="教学楼">教学楼</option>
+                    <option value="食堂">食堂</option>
+                    <option value="操场">操场</option>
+                    <option value="宿舍区">宿舍区</option>
+                    <option value="校门/其他">校门/其他</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>发现/遗失日期 *</label>
+                  <input id="pub-date" type="date" value="2026-12-01" />
+                </div>
+                <div class="form-group">
+                  <label>发布人称呼 *</label>
+                  <input id="pub-name" type="text" placeholder="例：张同学" value="王同学" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>联系方式 * <span class="hint">（系统自动脱敏为 138****5678）</span></label>
+                <input id="pub-contact" type="text" placeholder="请输入手机号或微信号" />
+              </div>
+
+              <div class="form-group">
+                <label>外观特征描述 *</label>
+                <textarea id="pub-desc" rows="2" placeholder="描述颜色、挂饰、磨损或暂存点位（至少4字）"></textarea>
+              </div>
+
+              <div id="pub-alert" class="alert-box hidden"></div>
+
+              <button id="btn-submit-publish" class="btn-primary-full" type="submit">提交发布并提取图像特征</button>
+            </form>
+          </div>
+
+          <!-- 页面 3：相似推荐页 -->
+          <div class="wx-page" id="page-match">
+            <div class="page-banner teal">
+              <div class="pb-title">双通道图像相似推荐</div>
+              <div class="pb-desc">先三维硬筛缩小范围，再按 HSV 颜色 + 视觉结构特征排序</div>
+            </div>
+
+            <div class="match-upload-card">
+              <div class="match-top">
+                <div class="match-thumb-wrap clickable" id="match-upload-box" title="点击从本地选取图片">
+                  <img id="match-query-img" class="match-thumb hidden" alt="待匹配图片" />
+                  <div id="match-thumb-empty" class="match-thumb-empty">📷 点击本地选图</div>
+                  <input id="match-file-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                </div>
+                <div class="match-controls">
+                  <div class="match-ctl-title">本地选取图片或载入样例图</div>
+                  <div id="match-file-name" class="match-file-name">支持 JPG / PNG / WEBP 本地图片实时匹配</div>
+                  <div class="quick-samples compact">
+                    <button type="button" class="chip-btn primary-chip" id="btn-match-local-upload">📁 本地选取图片</button>
+                    <button type="button" class="chip-btn" id="btn-sample-query-nb" data-match-sample="query_notebook_alt.png">笔记本样例</button>
+                    <button type="button" class="chip-btn" id="btn-sample-query-th" data-match-sample="query_thermos_alt.png">保温杯样例</button>
+                  </div>
+                  <div class="match-filter-mini">
+                    <select id="match-category">
+                      <option value="全部">类别：全部</option>
+                      <option value="学习文具">学习文具</option>
+                      <option value="生活用品">生活用品</option>
+                      <option value="数码电子">数码电子</option>
+                      <option value="证件卡套">证件卡套</option>
+                      <option value="箱包服饰">箱包服饰</option>
+                    </select>
+                    <select id="match-location">
+                      <option value="全部">地点：全部</option>
+                      <option value="图书馆">图书馆</option>
+                      <option value="教学楼">教学楼</option>
+                      <option value="食堂">食堂</option>
+                      <option value="操场">操场</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div id="match-alert" class="alert-box hidden"></div>
+              <button id="btn-run-match" class="btn-primary-full" type="button">开始双通道相似图片匹配</button>
+            </div>
+
+            <div id="match-summary" class="match-summary hidden"></div>
+            <div id="match-results-list" class="item-list"></div>
+          </div>
+
+          <!-- 页面 4：认领闭环页 -->
+          <div class="wx-page" id="page-claim">
+            <div id="claim-empty-hint" class="empty-card hidden">
+              <div class="empty-icon">📋</div>
+              <div class="empty-title">请先从检索或相似推荐页选择一件失物</div>
+              <button class="btn-primary-sm" type="button" id="btn-go-search">前往检索列表</button>
+            </div>
+
+            <div id="claim-content" class="claim-content hidden">
+              <div class="claim-hero">
+                <img id="claim-img" src="" alt="失物照片" />
+                <div class="claim-badges">
+                  <span id="claim-type-badge" class="badge found">拾获招领</span>
+                  <span id="claim-status-badge" class="badge status-pending">待认领</span>
+                </div>
+              </div>
+
+              <div class="claim-info-card">
+                <div class="claim-title-row">
+                  <h3 id="claim-title">-</h3>
+                  <span id="claim-id-tag" class="mono-tag">-</span>
+                </div>
+                <div class="claim-tags" id="claim-meta-tags"></div>
+                <p id="claim-desc" class="claim-desc"></p>
+                <div class="claim-contact-row">
+                  <span>发布人：<strong id="claim-publisher">-</strong></span>
+                  <span>脱敏联系：<strong id="claim-contact">-</strong></span>
+                </div>
+              </div>
+
+              <!-- L4 状态流转进度条 -->
+              <div class="stepper-card">
+                <div class="stepper-title">认领状态闭环（确认已认领后自动删除记录）</div>
+                <div class="stepper" id="claim-stepper">
+                  <div class="step" data-step="待认领"><span class="step-dot">1</span><span>待认领</span></div>
+                  <div class="step-line"></div>
+                  <div class="step" data-step="沟通中"><span class="step-dot">2</span><span>沟通中</span></div>
+                  <div class="step-line"></div>
+                  <div class="step" data-step="已认领"><span class="step-dot">3</span><span>已认领</span></div>
+                </div>
+                <div class="claim-action-row">
+                  <button id="btn-mark-talking" class="btn-secondary-sm" type="button">发起沟通核验</button>
+                  <button id="btn-mark-claimed" class="btn-primary-sm" type="button">确认已认领（自动删除）</button>
+                </div>
+                <div id="claim-status-alert" class="alert-box hidden"></div>
+              </div>
+
+              <!-- 线上留言闭环 -->
+              <div class="msg-card">
+                <div class="msg-header">线上核验留言记录</div>
+                <div id="claim-msg-list" class="msg-list"></div>
+                <div class="msg-input-row">
+                  <input id="claim-msg-input" type="text" placeholder="输入核验细节（如物品特征、约定取件时间）..." />
+                  <button id="btn-send-msg" class="btn-primary-sm" type="button">发送</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 小程序底部 TabBar（4 个核心页面） -->
+        <nav class="wx-tabbar">
+          <button class="tab-item active" data-tab="search" type="button">
+            <span class="tab-icon">🔍</span><span>检索</span>
+          </button>
+          <button class="tab-item" data-tab="publish" type="button">
+            <span class="tab-icon">➕</span><span>发布</span>
+          </button>
+          <button class="tab-item" data-tab="match" type="button">
+            <span class="tab-icon">🖼️</span><span>相似推荐</span>
+          </button>
+          <button class="tab-item" data-tab="claim" type="button">
+            <span class="tab-icon">✅</span><span>认领</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 右侧：五层技术链路实时监控面板 -->
+    <aside class="inspector-panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>五层技术架构实时链路</h2>
+            <p>小程序端 + 轻量云服务，免训练、全链路可观测</p>
+          </div>
+          <span class="pill-metric" id="metric-total-items">库内 0 件</span>
+        </div>
+
+        <div class="layer-stack">
+          <div class="layer-row" id="layer-L1">
+            <div class="layer-tag">L1</div>
+            <div class="layer-body">
+              <div class="layer-name">小程序前端层</div>
+              <div class="layer-detail" id="L1-detail">当前页面：多维检索（4 页闭环就绪）</div>
+            </div>
+            <span class="layer-state ok">就绪</span>
+          </div>
+          <div class="layer-row" id="layer-L2">
+            <div class="layer-tag">L2</div>
+            <div class="layer-body">
+              <div class="layer-name">存储与数据层</div>
+              <div class="layer-detail" id="L2-detail">SQLite 三维复合索引 (类别/地点/日期) · 事务保护</div>
+            </div>
+            <span class="layer-state ok">正常</span>
+          </div>
+          <div class="layer-row" id="layer-L3">
+            <div class="layer-tag">L3</div>
+            <div class="layer-body">
+              <div class="layer-name">图像特征层</div>
+              <div class="layer-detail" id="L3-detail">HSV 颜色(128D) + 空间梯度视觉特征(128D) 双通道排序</div>
+            </div>
+            <span class="layer-state ok">免训练</span>
+          </div>
+          <div class="layer-row" id="layer-L4">
+            <div class="layer-tag">L4</div>
+            <div class="layer-body">
+              <div class="layer-name">状态流转层</div>
+              <div class="layer-detail" id="L4-detail">待认领 → 沟通中 → 已认领（确认认领后自动清理记录，保留 L5 通知）</div>
+            </div>
+            <span class="layer-state ok">已约束</span>
+          </div>
+          <div class="layer-row" id="layer-L5">
+            <div class="layer-tag">L5</div>
+            <div class="layer-body">
+              <div class="layer-name">消息通知层</div>
+              <div class="layer-detail" id="L5-detail">发布、留言、状态变更自动触发微信订阅消息</div>
+            </div>
+            <span class="layer-state ok">监听中</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-grid-2">
+        <div class="panel-card">
+          <div class="panel-header compact">
+            <h3>实时接口与数据流日志</h3>
+            <span class="mono-mini" id="last-latency">耗时 -- ms</span>
+          </div>
+          <div id="telemetry-log" class="telemetry-log"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header compact">
+            <h3>L5 订阅消息触发流水</h3>
+            <span class="mono-mini">自动推送模拟</span>
+          </div>
+          <div id="notif-feed" class="notif-feed"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 视频录屏用底部字幕条（平时隐藏，录制时通过 JS 驱动） -->
+  <div id="video-caption-bar" class="video-caption-bar hidden">
+    <span id="caption-step-badge" class="caption-badge">01 发布</span>
+    <span id="caption-text" class="caption-text"></span>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

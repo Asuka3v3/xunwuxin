@@ -1,0 +1,14 @@
+{
+  "miniprogramRoot": "./",
+  "projectname": "xunwuxin-lost-and-found",
+  "description": "寻物芯 · 校园失物招领相似图片匹配小程序",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  }
+}

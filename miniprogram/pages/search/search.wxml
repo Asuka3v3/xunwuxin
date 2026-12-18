@@ -1,0 +1,17 @@
+<view class="card">
+  <input placeholder="搜索物品名称或地点" bindinput="onKeyword" />
+  <picker mode="selector" range="{{categories}}" bindchange="onCategoryChange">
+    <view>类别筛选：{{selectedCategory}}</view>
+  </picker>
+  <picker mode="selector" range="{{locations}}" bindchange="onLocationChange">
+    <view>地点筛选：{{selectedLocation}}</view>
+  </picker>
+  <button class="btn-primary" bindtap="loadItems">三维硬筛检索</button>
+</view>
+<block wx:for="{{items}}" wx:key="id">
+  <view class="card" bindtap="goClaim" data-id="{{item.id}}">
+    <view style="font-weight:700;">{{item.title}}（{{item.status}}）</view>
+    <view style="font-size:24rpx;color:#5a6d80;">{{item.category}} · {{item.location}} · {{item.event_date}}</view>
+    <view style="font-size:24rpx;color:#0f768a;">{{item.publisher_name}} · {{item.contact_masked}}</view>
+  </view>
+</block>
